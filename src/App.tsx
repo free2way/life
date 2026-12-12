@@ -79,14 +79,18 @@ export default function App() {
     setMessage('');
     try {
       const response = await fetch('/api/' + action, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(fields), cache: 'no-store',
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || '操作未完成，请重试。');
+      if (action === 'logout' && response.status === 204) {
+        setSession(null);
+      } else {
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.user?.id || !data?.demo || !Number.isFinite(data?.expires)) {
+          throw new Error(typeof data?.message === 'string' ? data.message : '账户服务暂时不可用，请稍后重试。');
+        }
+        setSession(data);
       }
-      setSession(action === 'logout' ? null : await response.json());
       setMode('login');
       if (action === 'logout') window.scrollTo(0, 0);
       notifyTabs();

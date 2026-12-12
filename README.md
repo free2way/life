@@ -9,3 +9,7 @@
 生产环境运行 `npm run build` 和 `npm start`，由同一个 Node 服务提供网页和账户 API。默认监听 127.0.0.1:3000，可通过 `HOST` 和 `PORT` 修改。对外发布时使用 HTTPS 反向代理，并将 `PUBLIC_ORIGIN` 设为完整的公开源（例如 `https://life.example.com`，末尾不加斜杠）。
 
 SQLite 默认保存在 `.data/accounts.sqlite`。通过 `AUTH_DB` 可指定其他持久化路径。部署或更新时保留数据库目录。
+
+## Vercel 部署
+
+Vercel 通过 `api/[action].js` 提供账户接口。为项目连接专用的 **Private** Vercel Blob 存储，并使用 Vercel 注入的服务端存储凭据。账号记录只保存加盐密码哈希，读取会话时绕过缓存。重新部署后继续使用同一存储。本地开发和自托管 Node 服务继续使用 SQLite。
