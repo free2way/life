@@ -1,0 +1,31 @@
+{
+  "name": "suanmin-bazi-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "玄枢命理推演系统 —— 传统四柱八字、天文真太阳时排盘与面相手相合参平台",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run src && node --test server/auth.test.mjs",
+    "start": "node server/start.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

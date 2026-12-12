@@ -1,0 +1,11 @@
+# 玄枢命理
+
+四柱八字推演、命相合参与案卷工作台。注册后可使用同一用户名和密码再次登录。示例生辰由服务端在验证会话后返回。个人案卷按账户保存在当前浏览器。
+
+## 运行
+
+使用 Node.js 22.13 或更新版本。在项目目录运行 `npm ci` 安装依赖。`npm run dev` 启动本地开发服务，`npm test` 运行测试。
+
+生产环境运行 `npm run build` 和 `npm start`，由同一个 Node 服务提供网页和账户 API。默认监听 127.0.0.1:3000，可通过 `HOST` 和 `PORT` 修改。对外发布时使用 HTTPS 反向代理，并将 `PUBLIC_ORIGIN` 设为完整的公开源（例如 `https://life.example.com`，末尾不加斜杠）。
+
+SQLite 默认保存在 `.data/accounts.sqlite`。通过 `AUTH_DB` 可指定其他持久化路径。部署或更新时保留数据库目录。
