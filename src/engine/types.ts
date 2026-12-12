@@ -31,6 +31,9 @@ export interface BirthInput {
   gender: Gender;
   isAlive: boolean;
   birthCity: string;
+  latitude?: number;
+  timeZone?: string;
+  timeUnknown?: boolean;
   longitude: number; // 东经
   year: number;
   month: number; // 1-12

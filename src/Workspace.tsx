@@ -1,7 +1,7 @@
 import { CelestialDial } from './components/CelestialDial';
 import { ChartPreview } from './components/ChartPreview';
-import React, { useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, BookOpen, Compass, MoonStar, Orbit, ScanFace, ScrollText } from 'lucide-react';
+import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, BookOpen, Compass, MoonStar, Orbit, Layers, ScanFace, ScrollText } from 'lucide-react';
 import { BaziReportView } from './components/BaziReportView';
 import { InputPanel } from './components/InputPanel';
 import { PhysiognomyModule } from './components/PhysiognomyModule';
@@ -10,7 +10,15 @@ import { analyzeBaziChart } from './engine/analyzer';
 import { calculateBaziChart } from './engine/bazi';
 import { BirthInput } from './engine/types';
 
-type TabKey = 'bazi' | 'physiognomy' | 'archive';
+import { useReadingJournal, type ReadingPage } from './engine/journal';
+import { beijingBirth, birthDayRange } from './engine/birthTime';
+import { ReadingNotes } from './components/ReadingNotes';
+import { TarotView } from './components/TarotView';
+import './styles/readings.css';
+
+const ReadingComparison = lazy(() => import('./components/ReadingComparison'));
+const NatalView = lazy(() => import('./components/NatalView'));
+type TabKey = 'bazi' | 'physiognomy' | 'archive' | ReadingPage;
 
 interface WorkspaceProps {
   userId: string;
@@ -43,9 +51,17 @@ function loadInitialCases(storageKey: string, demo: BirthInput): SavedCase[] {
 
 export default function Workspace({userId, username, demo, onLogout, signingOut}: WorkspaceProps) {
   const storageKey = 'xuanshu_cases_v2:' + userId;
-  const [activeTab, setActiveTab] = useState<TabKey>('bazi');
-  const [formInput, setFormInput] = useState<BirthInput>(demo);
-  const [activeInput, setActiveInput] = useState<BirthInput>(demo);
+  const journal = useReadingJournal(userId, demo);
+  const tabKey = 'xuanshu_page:' + userId;
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    try {
+      const last = sessionStorage.getItem(tabKey);
+      if (last === 'natal' || last === 'tarot') return last;
+    } catch { /* start on the reading desk */ }
+    return 'bazi';
+  });
+  const [formInput, setFormInput] = useState<BirthInput>(journal.reading.input);
+  const [activeInput, setActiveInput] = useState<BirthInput>(journal.reading.input);
   const [savedCases, setSavedCases] = useState<SavedCase[]>(() => loadInitialCases(storageKey, demo));
 
   const [revision, setRevision] = useState(0);
@@ -59,6 +75,7 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
   });
   const navigate = (tab: TabKey) => {
     setActiveTab(tab);
+    try { sessionStorage.setItem(tabKey,tab); } catch { /* tab navigation is still available */ }
     window.scrollTo(0, 0);
   };
   const showReport = () => {
@@ -67,16 +84,25 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
   };
 
   const report = useMemo(() => {
-    const chart = calculateBaziChart(activeInput);
+    if (activeInput.timeUnknown) return null;
+    const chart = calculateBaziChart(beijingBirth(activeInput));
     return analyzeBaziChart(chart);
   }, [activeInput]);
 
   const handleCalculate = () => {
-    const nextChart = calculateBaziChart(formInput);
-    const nextReport = analyzeBaziChart(nextChart);
+    let nextInput: BirthInput;
+    try {
+      if (formInput.timeUnknown) birthDayRange(formInput);
+      nextInput = formInput.timeUnknown ? formInput : beijingBirth(formInput);
+    } catch {
+      setFeedback('请检查出生时区与当地时间。遇到夏令时重复时刻，请填当时的 UTC 偏移（如 -04:00）。');
+      return;
+    }
+    const nextReport = formInput.timeUnknown ? null : analyzeBaziChart(calculateBaziChart(nextInput));
+    if (JSON.stringify(formInput)!==JSON.stringify(journal.reading.input)) journal.start(formInput);
     setActiveInput(formInput);
     setRevision(v => v + 1);
-    setFeedback('命盘已更新');
+    setFeedback(formInput.timeUnknown ? '已保存生辰，可查看日月星座。' : '命盘已更新');
     if (window.matchMedia('(max-width: 760px)').matches) {
       requestAnimationFrame(() => scrollTo(document.getElementById('chart-result')));
     }
@@ -86,8 +112,8 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
       id: `case-${Date.now()}`,
       savedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
       input: formInput,
-      fourPillars: nextChart.pillars.map((p) => p.ganZhi).join(' '),
-      pattern: nextReport.patternName,
+      fourPillars: nextReport?.chart.pillars.map((p) => p.ganZhi).join(' ') || '时刻未知',
+      pattern: nextReport?.patternName || '待补出生时刻',
     };
     setSavedCases((prev) => {
       const updated = [
@@ -105,19 +131,21 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
   };
 
   const handleLoadDemo = () => {
+    journal.start(demo);
     setFeedback('已载入研习示例');
     setRevision(v => v + 1);
     setFormInput(demo);
     setActiveInput(demo);
-    setActiveTab('bazi');
+    navigate('bazi');
   };
 
   const handleLoadCase = (input: BirthInput) => {
+    journal.start(input);
     setFeedback('已调阅案卷');
     setRevision(v => v + 1);
     setFormInput(input);
     setActiveInput(input);
-    setActiveTab('bazi');
+    navigate('bazi');
     requestAnimationFrame(() => scrollTo(workspace.current));
   };
 
@@ -133,8 +161,19 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
     });
   };
 
+  const editBirth = () => {
+    navigate('bazi');
+    requestAnimationFrame(() => { scrollTo(workspace.current); document.getElementById('birth-name')?.focus({preventScroll:true}); });
+  };
+  const explore = (page:ReadingPage) => {
+    journal.update(r=>r);
+    navigate(page);
+  };
+  const savedReadings = activeTab==='archive' ? journal.list() : [];
   const tabs = [
     {key: 'bazi', title: '四柱推演', Icon: Compass},
+    {key:'natal',title:'本命星盘',Icon:Orbit},
+    {key:'tarot',title:'塔罗问事',Icon:Layers},
     {key: 'physiognomy', title: '命相合参', Icon: ScanFace},
     {key: 'archive', title: '案卷典籍', Icon: BookOpen},
   ] as const;
@@ -151,7 +190,7 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
         <span><strong>玄枢命理</strong><small>XUANSHU STUDIO</small></span>
       </button>
       <nav className="observatory-nav" aria-label="主导航">{tabs.map(({key,title,Icon})=>
-        <button key={key} className={key===activeTab?'selected':''} aria-current={key===activeTab?'page':undefined} onClick={()=>navigate(key)}><Icon size={16}/>{title}</button>)}</nav>
+        <button key={key} className={key===activeTab?'selected':''} aria-current={key===activeTab?'page':undefined} onClick={()=>key==='natal'||key==='tarot'?explore(key):navigate(key)}><Icon size={16}/>{title}</button>)}</nav>
       <div className="account-tools"><div className="lunar-date"><MoonStar size={16}/> <span>农历 {lunarDay}</span></div>
         <span className="signed-name" title={username}>{username}</span>
         <button className="sample-link" onClick={onLogout} disabled={signingOut}>{signingOut ? '退出中…' : '退出登录'}</button>
@@ -181,14 +220,25 @@ export default function Workspace({userId, username, demo, onLogout, signingOut}
         <div className="workspace-title no-print"><div><span className="section-rule"/><h2>推演工作台</h2></div><span className="workspace-en">READING DESK</span></div>
         <div className="reading-desk no-print" ref={workspace}>
           <InputPanel value={formInput} onChange={next=>{setFormInput(next);setFeedback('');}} onSubmit={handleCalculate} onLoadDemo={handleLoadDemo} feedback={feedback}/>
-          <div id="chart-result" key={revision}><ChartPreview chart={report.chart} onRead={showReport}/></div>
+          <div id="chart-result" key={revision}>{report ? <ChartPreview chart={report.chart} onRead={showReport}/> :
+            <section className="studio-panel reading-notes"><h2>出生时刻待补</h2><p>完整四柱需要出生时刻。也可以先从这一天的太阳、月亮星座开始。</p>
+              <button className="sample-link" onClick={()=>explore('natal')}>查看日月星座 <ArrowRight size={14}/></button></section>}</div>
         </div>
         <div className="report-area" ref={reportArea} hidden={!reportOpen}>
-          <BaziReportView key={revision} report={report} onGoPhysiognomy={()=>navigate('physiognomy')}/>
+          {report && <><BaziReportView key={revision} report={report} onGoPhysiognomy={()=>navigate('physiognomy')}/><ReadingNotes page="bazi" journal={journal} onPage={explore}/></>}
         </div>
       </>}
-      {activeTab==='physiognomy' && <><div className="subpage-title"><ScanFace/><h1>命相合参</h1></div><PhysiognomyModule baziReport={report}/></>}
-      {activeTab==='archive' && <><div className="subpage-title"><ScrollText/><h1>案卷典籍</h1></div><TheoryArchiveView savedCases={savedCases} onLoadCase={handleLoadCase} onDeleteCase={handleDeleteCase}/></>}
+      {activeTab==='physiognomy' && <><div className="subpage-title"><ScanFace/><h1>命相合参</h1></div>{report ? <PhysiognomyModule baziReport={report}/> : <div className="studio-panel reading-notes"><p>请先补齐出生时刻，以生成合参所需的四柱命书。</p><button className="sample-link" onClick={editBirth}>补充出生资料</button></div>}</>}
+      {activeTab==='natal' && <><Suspense fallback={<p className="session-loading">正在计算星盘…</p>}><NatalView input={activeInput} edit={editBirth} question={journal.reading.question}/></Suspense><ReadingNotes journal={journal} onPage={explore} page="natal"/></>}
+      {activeTab==='tarot' && <><TarotView journal={journal}/>{journal.reading.spread?.picks.length===3 && <Suspense fallback={<p className="session-loading">整理合参资料…</p>}>
+        <ReadingComparison reading={journal.reading} report={report} openReport={()=>{navigate('bazi');showReport();}}/></Suspense>}<ReadingNotes journal={journal} onPage={explore} page="tarot"/></>}
+      {activeTab==='archive' && <><div className="subpage-title"><ScrollText/><h1>案卷典籍</h1></div>{savedReadings.length>0 && <section className="studio-panel combined-archive">
+        <h2>合参案卷</h2>{savedReadings.map(r=><article key={r.id}><div><strong>{r.question || r.input.name+'的星盘手记'}</strong>
+          <p>{r.input.name} · {new Date(r.updated).toLocaleDateString('zh-CN')}{r.spread && ' · 已揭 '+r.spread.picks.length+'/3 张'}</p>
+          {r.note && <p>我的下一步 · {r.note}</p>}</div><button className="sample-link" onClick={()=>{
+            journal.select(r);setActiveInput(r.input);setFormInput(r.input);setRevision(n=>n+1);setReportOpen(false);navigate(r.spread?'tarot':'natal');
+          }}>调阅合参</button></article>)}</section>}<TheoryArchiveView savedCases={savedCases} onLoadCase={handleLoadCase} onDeleteCase={handleDeleteCase}/></>}
+      {journal.warning && <p role="alert" className="form-error">{journal.warning}</p>}
       <footer className="studio-footer no-print"><span><Orbit size={16}/> 玄枢命理</span>传统文化研习 · 推演结果仅供参考</footer>
     </main>
   </div>;

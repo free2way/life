@@ -269,6 +269,7 @@ export const YANG_REN: Record<Stem, Branch> = {
 
 // 中国主要城市经度与传统地理五行属性
 export interface CityInfo {
+  latitude: number;
   name: string;
   longitude: number;
   region: '北方' | '南方' | '东方' | '东南' | '西方' | '西南' | '中部' | '东北';
@@ -277,44 +278,45 @@ export interface CityInfo {
 }
 
 export const CHINA_CITIES: CityInfo[] = [
-  { name: '武汉', longitude: 114.30, region: '中部', element: '土', note: '华中九省通衢，土水火交汇' },
-  { name: '珠海', longitude: 113.58, region: '南方', element: '火', note: '南海滨海暖地，火水相济' },
-  { name: '北京', longitude: 116.41, region: '北方', element: '水', note: '正北坎位帝都，水金气厚' },
-  { name: '上海', longitude: 121.47, region: '东方', element: '木', note: '正东震位入海口，木水繁盛' },
-  { name: '广州', longitude: 113.26, region: '南方', element: '火', note: '岭南离火旺地，商业生气足' },
-  { name: '深圳', longitude: 114.06, region: '南方', element: '火', note: '南海离火科创前沿，火木兼旺' },
-  { name: '杭州', longitude: 120.15, region: '东南', element: '木', note: '东南巽木雅地，木水清明' },
-  { name: '南京', longitude: 118.80, region: '东方', element: '木', note: '江东古都，木火土均衡' },
-  { name: '苏州', longitude: 120.58, region: '东方', element: '木', note: '江南水乡震木之地' },
-  { name: '成都', longitude: 104.07, region: '西南', element: '土', note: '天府坤土盆地，金土温润' },
-  { name: '重庆', longitude: 106.55, region: '西南', element: '火', note: '山城火土江水交会' },
-  { name: '西安', longitude: 108.94, region: '西方', element: '金', note: '关中兑金厚土古都' },
-  { name: '天津', longitude: 117.20, region: '北方', element: '水', note: '渤海北方坎水商埠' },
-  { name: '长沙', longitude: 112.94, region: '南方', element: '火', note: '湘江楚地，火土灵动' },
-  { name: '郑州', longitude: 113.62, region: '中部', element: '土', note: '中原厚土腹地' },
-  { name: '青岛', longitude: 120.38, region: '东方', element: '木', note: '东方黄海滨城，木水相生' },
-  { name: '厦门', longitude: 118.09, region: '东南', element: '火', note: '东南海滨暖地，木火明朗' },
-  { name: '福州', longitude: 119.30, region: '东南', element: '木', note: '闽都东南木火温润之地' },
-  { name: '合肥', longitude: 117.23, region: '东方', element: '木', note: '江淮之间，木土相承' },
-  { name: '南昌', longitude: 115.86, region: '南方', element: '火', note: '赣江水火交汇之地' },
-  { name: '济南', longitude: 117.12, region: '东方', element: '水', note: '泉城齐鲁，木水并济' },
-  { name: '沈阳', longitude: 123.43, region: '东北', element: '水', note: '东北艮水寒金重镇' },
-  { name: '大连', longitude: 121.61, region: '东北', element: '水', note: '黄渤海滨水寒之地' },
-  { name: '哈尔滨', longitude: 126.53, region: '东北', element: '水', note: '北国冰城，水寒气盛' },
-  { name: '昆明', longitude: 102.83, region: '西南', element: '木', note: '春城高原，木火温和' },
-  { name: '南宁', longitude: 108.37, region: '南方', element: '火', note: '邕城南国，木火丰茂' },
-  { name: '海口', longitude: 110.20, region: '南方', element: '火', note: '琼州极南离火海岛' },
-  { name: '太原', longitude: 112.55, region: '北方', element: '金', note: '三晋金土高原' },
-  { name: '石家庄', longitude: 114.51, region: '北方', element: '土', note: '燕赵平原，土水相接' },
-  { name: '贵阳', longitude: 106.63, region: '西南', element: '木', note: '黔中林城，木土清凉' },
-  { name: '兰州', longitude: 103.83, region: '西方', element: '金', note: '西北黄河金土之地' },
-  { name: '乌鲁木齐', longitude: 87.62, region: '西方', element: '金', note: '西域兑金燥土边城' },
-  { name: '香港', longitude: 114.17, region: '南方', element: '火', note: '香江离火南海金融港' },
-  { name: '澳门', longitude: 113.54, region: '南方', element: '火', note: '濠江滨海火水之地' },
-  { name: '台北', longitude: 121.56, region: '东南', element: '木', note: '宝岛东南巽木暖湿之地' },
+  { name: '武汉', longitude: 114.30, latitude: 30.59, region: '中部', element: '土', note: '华中九省通衢，土水火交汇' },
+  { name: '珠海', longitude: 113.58, latitude: 22.27, region: '南方', element: '火', note: '南海滨海暖地，火水相济' },
+  { name: '北京', longitude: 116.41, latitude: 39.90, region: '北方', element: '水', note: '正北坎位帝都，水金气厚' },
+  { name: '上海', longitude: 121.47, latitude: 31.23, region: '东方', element: '木', note: '正东震位入海口，木水繁盛' },
+  { name: '广州', longitude: 113.26, latitude: 23.13, region: '南方', element: '火', note: '岭南离火旺地，商业生气足' },
+  { name: '深圳', longitude: 114.06, latitude: 22.54, region: '南方', element: '火', note: '南海离火科创前沿，火木兼旺' },
+  { name: '杭州', longitude: 120.15, latitude: 30.27, region: '东南', element: '木', note: '东南巽木雅地，木水清明' },
+  { name: '南京', longitude: 118.80, latitude: 32.06, region: '东方', element: '木', note: '江东古都，木火土均衡' },
+  { name: '苏州', longitude: 120.58, latitude: 31.30, region: '东方', element: '木', note: '江南水乡震木之地' },
+  { name: '成都', longitude: 104.07, latitude: 30.57, region: '西南', element: '土', note: '天府坤土盆地，金土温润' },
+  { name: '重庆', longitude: 106.55, latitude: 29.56, region: '西南', element: '火', note: '山城火土江水交会' },
+  { name: '西安', longitude: 108.94, latitude: 34.34, region: '西方', element: '金', note: '关中兑金厚土古都' },
+  { name: '天津', longitude: 117.20, latitude: 39.09, region: '北方', element: '水', note: '渤海北方坎水商埠' },
+  { name: '长沙', longitude: 112.94, latitude: 28.23, region: '南方', element: '火', note: '湘江楚地，火土灵动' },
+  { name: '郑州', longitude: 113.62, latitude: 34.75, region: '中部', element: '土', note: '中原厚土腹地' },
+  { name: '青岛', longitude: 120.38, latitude: 36.07, region: '东方', element: '木', note: '东方黄海滨城，木水相生' },
+  { name: '厦门', longitude: 118.09, latitude: 24.48, region: '东南', element: '火', note: '东南海滨暖地，木火明朗' },
+  { name: '福州', longitude: 119.30, latitude: 26.07, region: '东南', element: '木', note: '闽都东南木火温润之地' },
+  { name: '合肥', longitude: 117.23, latitude: 31.82, region: '东方', element: '木', note: '江淮之间，木土相承' },
+  { name: '南昌', longitude: 115.86, latitude: 28.68, region: '南方', element: '火', note: '赣江水火交汇之地' },
+  { name: '济南', longitude: 117.12, latitude: 36.65, region: '东方', element: '水', note: '泉城齐鲁，木水并济' },
+  { name: '沈阳', longitude: 123.43, latitude: 41.80, region: '东北', element: '水', note: '东北艮水寒金重镇' },
+  { name: '大连', longitude: 121.61, latitude: 38.91, region: '东北', element: '水', note: '黄渤海滨水寒之地' },
+  { name: '哈尔滨', longitude: 126.53, latitude: 45.80, region: '东北', element: '水', note: '北国冰城，水寒气盛' },
+  { name: '昆明', longitude: 102.83, latitude: 25.04, region: '西南', element: '木', note: '春城高原，木火温和' },
+  { name: '南宁', longitude: 108.37, latitude: 22.82, region: '南方', element: '火', note: '邕城南国，木火丰茂' },
+  { name: '海口', longitude: 110.20, latitude: 20.04, region: '南方', element: '火', note: '琼州极南离火海岛' },
+  { name: '太原', longitude: 112.55, latitude: 37.87, region: '北方', element: '金', note: '三晋金土高原' },
+  { name: '石家庄', longitude: 114.51, latitude: 38.04, region: '北方', element: '土', note: '燕赵平原，土水相接' },
+  { name: '贵阳', longitude: 106.63, latitude: 26.65, region: '西南', element: '木', note: '黔中林城，木土清凉' },
+  { name: '兰州', longitude: 103.83, latitude: 36.06, region: '西方', element: '金', note: '西北黄河金土之地' },
+  { name: '乌鲁木齐', longitude: 87.62, latitude: 43.83, region: '西方', element: '金', note: '西域兑金燥土边城' },
+  { name: '香港', longitude: 114.17, latitude: 22.32, region: '南方', element: '火', note: '香江离火南海金融港' },
+  { name: '澳门', longitude: 113.54, latitude: 22.20, region: '南方', element: '火', note: '濠江滨海火水之地' },
+  { name: '台北', longitude: 121.56, latitude: 25.03, region: '东南', element: '木', note: '宝岛东南巽木暖湿之地' },
 ];
 
 export function findCityInfo(cityName: string): CityInfo | undefined {
   const clean = cityName.trim().replace(/市$/, '');
+  if (!clean) return undefined;
   return CHINA_CITIES.find((c) => c.name === clean || clean.includes(c.name) || c.name.includes(clean));
 }

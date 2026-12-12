@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Clock3, Compass, Feather, MapPin, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { CHINA_CITIES, findCityInfo } from '../engine/constants';
+import { CHINA_CITIES } from '../engine/constants';
+import { DEFAULT_ZONE } from '../engine/birthTime';
 import { BirthInput, MigrationRecord } from '../engine/types';
 
 interface InputPanelProps {
@@ -23,10 +24,11 @@ export const InputPanel: React.FC<InputPanelProps> = ({
   };
 
   const handleCityChange = (city: string) => {
-    const found = findCityInfo(city);
+    const found = CHINA_CITIES.find(c=>c.name === city.trim().replace(/市$/, ''));
     onChange({
       ...value,
       birthCity: city,
+      latitude: found?.latitude,
       longitude: found ? found.longitude : value.longitude,
     });
   };
@@ -71,7 +73,7 @@ export const InputPanel: React.FC<InputPanelProps> = ({
           const [year,month,day]=e.target.value.split('-').map(Number);
           if(year && month && day) onChange({...value,year,month,day});
         }}/></span></label>
-        <label>出生时刻 <small>北京时间</small><span className="field-shell"><Clock3 size={15}/><input aria-label="出生时刻" type="time" required value={timeStr} onChange={e=>{
+        <label>出生时刻 <small>{value.timeZone || DEFAULT_ZONE}</small><span className="field-shell"><Clock3 size={15}/><input aria-label="出生时刻" type="time" disabled={value.timeUnknown} required={!value.timeUnknown} value={value.timeUnknown ? '' : timeStr} onChange={e=>{
           if (!e.target.value) return;
           const [hour,minute]=e.target.value.split(':').map(Number);
           onChange({...value,hour,minute});
@@ -80,10 +82,14 @@ export const InputPanel: React.FC<InputPanelProps> = ({
         <label>推演年份<input type="number" min="1950" max="2080" value={value.currentYear} onChange={e=>updateField('currentYear',Number(e.target.value))}/></label>
       </div>
       <datalist id="china-cities-list">{CHINA_CITIES.map(c=><option key={c.name} value={c.name}/>)}</datalist>
+      <label className="solar-check"><input type="checkbox" checked={!!value.timeUnknown} onChange={e=>updateField('timeUnknown',e.target.checked)}/>出生时间未知</label>
       <details className="birth-options"><summary><SlidersHorizontal size={14}/> 校时与迁居设置 <ChevronDown size={14}/></summary>
         <div className="birth-grid">
+          <label>出生地时区<input list="birth-zones" value={value.timeZone ?? DEFAULT_ZONE} onChange={e=>updateField('timeZone',e.target.value)} placeholder="Asia/Shanghai 或 +08:00" required/></label>
+          <datalist id="birth-zones">{['+08:00','Asia/Shanghai','Asia/Hong_Kong','Asia/Taipei','Asia/Tokyo','America/Los_Angeles','America/New_York','Europe/London','Europe/Paris','Australia/Sydney','UTC'].map(zone=><option key={zone} value={zone}/>)}</datalist>
+          <label>出生地纬度<input type="number" step="any" min="-90" max="90" value={value.latitude ?? CHINA_CITIES.find(c=>c.name===value.birthCity)?.latitude ?? ''} onChange={e=>updateField('latitude',e.target.value===''?undefined:Number(e.target.value))} placeholder="北纬为正，南纬为负"/></label>
           <label>曾用名<input value={value.formerName || ''} onChange={e=>updateField('formerName',e.target.value)} placeholder="选填"/></label>
-          <label>出生地经度<input type="number" step=".01" min="-180" max="180" value={value.longitude} onChange={e=>updateField('longitude',Number(e.target.value))}/></label>
+          <label>出生地经度<input type="number" step="any" min="-180" max="180" value={value.longitude} onChange={e=>updateField('longitude',Number(e.target.value))}/></label>
         </div>
         <label className="solar-check"><input type="checkbox" checked={value.useTrueSolarTime} onChange={e=>updateField('useTrueSolarTime',e.target.checked)}/>启用真太阳时校正</label>
         <div className="migration-title">迁居轨迹<button type="button" onClick={addMigration}><Plus size={14}/>添加</button></div>

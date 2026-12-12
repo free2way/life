@@ -48,8 +48,7 @@ export const TheoryArchiveView: React.FC<TheoryArchiveViewProps> = ({
                         {c.input.name}（{c.input.gender === 'male' ? '乾造' : '坤造'}）
                       </strong>
                       <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                        {c.input.year}年{c.input.month}月{c.input.day}日 {String(c.input.hour).padStart(2, '0')}:
-                        {String(c.input.minute).padStart(2, '0')} · {c.input.birthCity}
+                        {c.input.year}年{c.input.month}月{c.input.day}日 {c.input.timeUnknown?'时刻未知':String(c.input.hour).padStart(2,'0')+':'+String(c.input.minute).padStart(2,'0')+'（'+(c.input.timeZone || '+08:00')+'）'} · {c.input.birthCity}
                       </div>
                     </div>
                     <span className="badge badge-cinnabar serif">{c.fourPillars}</span>

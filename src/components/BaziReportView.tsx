@@ -113,7 +113,7 @@ export const BaziReportView: React.FC<BaziReportViewProps> = ({ report, onGoPhys
               {chart.input.name}（{chart.input.gender === 'male' ? '乾造·男' : '坤造·女'}）
             </span>
             <span>
-              <strong>公历：</strong>
+              <strong>公历（北京时间）：</strong>
               {chart.input.year}年{chart.input.month}月{chart.input.day}日{' '}
               {String(chart.input.hour).padStart(2, '0')}:{String(chart.input.minute).padStart(2, '0')}
             </span>
